@@ -1,4 +1,4 @@
--- WFlght: QFlght for fixed wings, EdgeTX 128x64 B&W radios (Jumper T20 V2)
+-- WFlght: QFlght for fixed wings, EdgeTX B&W radios, 128x64 (Jumper T20 V2) or 212x64
 -- Attitude with the ground edge on the true horizon (0 deg: no quad cruise tilt), speed /
 -- altitude pointers, vertical speed, pack voltage / current / capacity used, home arrow +
 -- distance, heading tape with home, flight mode. Telemetry: ExpressLRS (CRSF), Betaflight
@@ -24,6 +24,14 @@ local atan2 = math.atan2 or math.atan            -- 5.3 without compat: atan(y, 
 local clear, text, fill, line = lcd.clear, lcd.drawText, lcd.drawFilledRectangle, lcd.drawLine
 local TIN, SML, INV, RGT, FRC, ERS, DOT, SOL = TINSIZE or 0x100, SMLSIZE, INVERS, RIGHT, FORCE, ERASE,
   DOTTED, SOLID
+
+-- 128 or 212 px wide: the attitude window, heading tape and status strip widen, the rest
+-- keeps its 128 px place (OX shifts what is centred)
+local W = LCD_W or 128
+local AW = W - 7                                 -- attitude window x 0..AW, then the vertical speed
+local CX = AW / 2                                -- window centre: 60.5 on 128 px
+local OX = (W - 128) / 2
+local TC = 62 + OX                               -- heading tape centre (lubber line)
 
 -- ---------------------------------------------------------------- telemetry
 local idQ, idP, idR, idY, idV, idA, idE, idZ, idH, idG, idS, idF, idC, idB, idM
@@ -260,10 +268,10 @@ local function draw(t)
   else text(1, 1, "NO DATA", SML + INV) end
   local d = getDateTime()
   if d.min ~= tClk then tClk, sClk = d.min, fmt("%02d:%02d", d.hour, d.min) end
-  text(53, 1, sClk, SML)
-  text(127, 1, sFM, SML + RGT)
+  text(W / 2 - 11, 1, sClk, SML)
+  text(W - 1, 1, sFM, SML + RGT)
 
-  -- attitude in x 0..121, y 9..53 (centre 60.5, 31): ground edge = true horizon (0 deg),
+  -- attitude in x 0..AW, y 9..53 (centre CX, 31): ground edge = true horizon (0 deg),
   -- 0.5 px/deg. In aircraft axes (u right, v down) ground is v >= v0.
   if P then
     local a = RL * 0.017453293
@@ -274,12 +282,12 @@ local function draw(t)
     local yb, pa, pb = 9, 1, 0
     for y = 9, 53 do
       local r = v0 - (y - 31) * ca            -- ground where (x - 60.5) * sa >= r
-      local xa, xb = 0, 121
-      if sa > 0 then xa = 60.5 + r / sa; xa = xa + (-xa) % 1     -- ceil, floor: exact
-      elseif sa < 0 then xb = 60.5 + r / sa; xb = xb - xb % 1    -- without a C call
+      local xa, xb = 0, AW
+      if sa > 0 then xa = CX + r / sa; xa = xa + (-xa) % 1     -- ceil, floor: exact
+      elseif sa < 0 then xb = CX + r / sa; xb = xb - xb % 1    -- without a C call
       elseif r > 0 then xb = -1 end
       if xa < 0 then xa = 0 end
-      if xb > 121 then xb = 121 end
+      if xb > AW then xb = AW end
       if xa > xb then xa, xb = 1, 0 end       -- empty row
       if xa ~= pa or xb ~= pb then
         if pa <= pb then fill(pa, yb, pb - pa + 1, y - yb, FRC) end
@@ -291,7 +299,7 @@ local function draw(t)
     for th = -90, 90, 15 do
       local v = (P - th) * 0.5
       if th ~= 0 and v <= 24 and v >= -24 then
-        local px, py = 60.5 + v * sa, 31 + v * ca
+        local px, py = CX + v * sa, 31 + v * ca
         local e = 9 * sa
         if py - (e < 0 and -e or e) >= 10 and py + (e < 0 and -e or e) <= 38 then
           local hw = th % 30 == 0 and 9 or 4
@@ -301,7 +309,7 @@ local function draw(t)
           if s then
             local lx, ly = px + 12 * ca + 0.5, py - 12 * sa - 1.5
             lx, ly = lx - lx % 1, ly - ly % 1
-            if lx >= 1 and lx + 4 * #s <= 121 and ly >= 10 and ly <= 48 then
+            if lx >= 1 and lx + 4 * #s <= AW and ly >= 10 and ly <= 48 then
               fill(lx - 1, ly - 1, 4 * #s + 2, 7, ERS)
               text(lx, ly, s, TIN)
             end
@@ -311,26 +319,26 @@ local function draw(t)
     end
   end
   -- aircraft symbol: thick wings with stubs, black outline, centre square
-  fill(44, 29, 14, 4, ERS); fill(55, 29, 3, 6, ERS); fill(45, 30, 12, 2, FRC); fill(56, 32, 1, 2, FRC)
-  fill(65, 29, 14, 4, ERS); fill(65, 29, 3, 6, ERS); fill(66, 30, 12, 2, FRC); fill(66, 32, 1, 2, FRC)
-  fill(59, 29, 5, 5, ERS); fill(60, 30, 3, 3, FRC)
+  fill(OX + 44, 29, 14, 4, ERS); fill(OX + 55, 29, 3, 6, ERS); fill(OX + 45, 30, 12, 2, FRC); fill(OX + 56, 32, 1, 2, FRC)
+  fill(OX + 65, 29, 14, 4, ERS); fill(OX + 65, 29, 3, 6, ERS); fill(OX + 66, 30, 12, 2, FRC); fill(OX + 66, 32, 1, 2, FRC)
+  fill(OX + 59, 29, 5, 5, ERS); fill(OX + 60, 30, 3, 3, FRC)
 
-  -- home: arrow (direction off the nose) + distance, centred on x 62, just above the tape
+  -- home: arrow (direction off the nose) + distance, centred on the tape, just above it
   local nw, uw = wnum(sDST), 4 * #uDST
   local w = 11 + nw + 2 + uw
-  local bx = 63 - (w - w % 2) / 2
+  local bx = TC + 1 - (w - w % 2) / 2
   fill(bx - 2, 42, w + 4, 12, ERS)
   if REL then delta(bx + 4, 47, REL) end
   text(bx + 10, 44, sDST, SML)
   if uDST ~= "" then text(bx + 12 + nw, 45, uDST, TIN) end
 
   -- heading tape y 54..63: ticks every 10 deg, N 3 6 E .. every 30, home house, lubber
-  fill(0, 54, 128, 1, FRC)
+  fill(0, 54, W, 1, FRC)
   if HDG then
-    for dd = (62 - HDG) % 10 - 62, 61, 10 do
-      local hd, x = (HDG + dd) % 360, 62 + dd
+    for dd = (TC - HDG) % 10 - TC, W - 5 - TC, 10 do
+      local hd, x = (HDG + dd) % 360, TC + dd
       if hd % 30 == 0 then
-        if (dd > 5 or dd < -5) and x > 2 and x < 121 then
+        if (dd > 5 or dd < -5) and x > 2 and x < AW then
           local s = CMP[hd / 30]
           text(x + 1 - 2 * #s, 58, s, TIN)
         end
@@ -341,34 +349,34 @@ local function draw(t)
     end
   end
   if REL then
-    if REL <= 55 and REL >= -55 then
-      fill(59 + REL, 56, 7, 7, ERS); house(60 + REL, 58)
+    if REL <= TC - 7 and REL >= 7 - TC then
+      fill(TC - 3 + REL, 56, 7, 7, ERS); house(TC - 2 + REL, 58)
     elseif REL < 0 then
       fill(0, 56, 11, 8, ERS); chev(1, 58, -1); house(5, 58)
     else
-      fill(113, 56, 11, 8, ERS); house(113, 58); chev(120, 58, 1)
+      fill(W - 15, 56, 11, 8, ERS); house(W - 15, 58); chev(W - 8, 58, 1)
     end
   end
-  fill(62, 54, 1, 10, FRC); fill(61, 55, 3, 1, FRC)
+  fill(TC, 54, 1, 10, FRC); fill(TC - 1, 55, 3, 1, FRC)
 
   -- pack voltage over the speed, current and capacity used under it; altitude pointer
   small(19, sVLT, "V")     -- patch y 17..25 touches the speed pointer (y 26)
   pointer(1, sSPD, "KMH", false)
-  pointer(120, sALT, uALT, true)
+  pointer(W - 8, sALT, uALT, true)
   small(38, sAMP, "A")
   small(46, sCAP, "AH")   -- TIN has no lowercase
 
-  -- vertical speed, x 123..127: zero level with the altitude (y 31), full at 10 m/s.
+  -- vertical speed, x W-5..W-1: zero level with the altitude (y 31), full at 10 m/s.
   -- Chevrons every 3 px up to the value: solid climbing, hollow sinking.
-  fill(123, 9, 5, 45, ERS)
+  fill(W - 5, 9, 5, 45, ERS)
   if VN then
-    fill(121, 31, 7, 1, FRC)
+    fill(W - 7, 31, 7, 1, FRC)
     local sg, k = VN < 0 and 1 or -1, VN < 0 and -VN or VN
     while k >= 3 do
       local y = 31 + sg * k
-      fill(125, y, 1, 1, FRC)
-      if sg < 0 then fill(124, y + 1, 3, 1, FRC)
-      else fill(124, y - 1, 1, 1, FRC); fill(126, y - 1, 1, 1, FRC) end
+      fill(W - 3, y, 1, 1, FRC)
+      if sg < 0 then fill(W - 4, y + 1, 3, 1, FRC)
+      else fill(W - 4, y - 1, 1, 1, FRC); fill(W - 2, y - 1, 1, 1, FRC) end
       k = k - 3
     end
   end

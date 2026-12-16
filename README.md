@@ -65,6 +65,7 @@ Built for **ExpressLRS** (CRSF telemetry) with **Betaflight** or **INAV**, on Ed
 A missing sensor leaves its field blank; the rest of the screen keeps working.
 
 The scripts draw on the 128x64 screen layout, so every EdgeTX radio built with it should show them pixel for pixel, OLED or LCD (set `OLED = false` in recovr on an LCD).
+On 212x64 radios they spread over the full width: wider horizon and heading tape, wider columns in preflt, the QR moves to the right edge in recovr.
 
 **Confirmed working, same chip as the T20 V2 (Tested), current EdgeTX:**
 
@@ -86,7 +87,10 @@ The scripts draw on the 128x64 screen layout, so every EdgeTX radio built with i
 | RadioMaster | TX12 (first version), T8 |
 | BETAFPV | LiteRadio 3 Pro |
 
-**Not supported:** TBS Tango 2 and Mambo (no EdgeTX build), FrSky X9D, X9D Plus and X9E (212x64 screen).
+**212x64 screen, tested on the FrSky X9D Plus 2019** (EdgeTX 2.11.9, TBS Crossfire). It has the older chip: the X9D, X9D Plus and X9E should work the same, untested.
+Load only the screens you use: Lua memory is tight on this chip (all four scripts at once ran out of it on EdgeTX 2.8).
+
+**Not supported:** TBS Tango 2 and Mambo (no EdgeTX build).
 
 **EdgeTX versions:** tested on 2.9 to 2.11. 2.12 should behave like 2.11. The 3.0 release candidate is untested.
 

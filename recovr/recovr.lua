@@ -1,4 +1,4 @@
--- Recovr: crash-recovery QR code for EdgeTX 128x64 B&W radios (Jumper T20 V2)
+-- Recovr: crash-recovery QR code for EdgeTX B&W radios, 128x64 (Jumper T20 V2) or 212x64
 -- Scan the QR with a phone camera -> Google Maps pin on the last known position.
 -- Telemetry: ExpressLRS + Betaflight or INAV (sensors GPS, GAlt/Alt, Sats, FM).
 -- (generated from a template: edit the settings below, not the tables)
@@ -24,6 +24,8 @@ local TIN, SML, MID, DBL, INV, RGT, BLD = TINSIZE or 0x100, SMLSIZE, MIDSIZE, DB
 local FRC, ERS, DOT = FORCE, ERASE, DOTTED
 local QBG, QFG = FRC, ERS                -- QR light background / dark modules
 if not OLED then QBG, QFG = ERS, FRC end
+local QX = (LCD_W or 128) - 61          -- QR on the right edge (64 px with its margin)
+local PR = QX - 6                       -- the text column fills the rest: values end at x PR
 
 -- ---------------------------------------------------------------- QR tables
 -- V3 (29x29), ECC M (repairs 13 of 70 codewords), byte mode, mask 2, baked by tools/build.py.
@@ -320,20 +322,20 @@ local function draw(t)
   local sats = saved and "--" or fmt("%d", SATS - SATS % 1)   -- sats are not in the file
   local distb = brg == "" and dist or dist .. " " .. brg
   local aged = age ~= ""
-  if qr then drawQR(67, 3) else
+  if qr then drawQR(QX, 3) else
     if not fix then
-      text(84, 25, "NO", SML)
+      text(QX + 17, 25, "NO", SML)
       if live then
-        text(85, 33, "FIX", SML)
+        text(QX + 18, 33, "FIX", SML)
       else
-        text(83, 33, "GPS", SML)
+        text(QX + 16, 33, "GPS", SML)
       end
     end
   end
   if live then
     text(0, 1, st, SML)
     if aged then
-      text(61, 1, age, SML+RGT)
+      text(PR, 1, age, SML+RGT)
     end
   else
     if fix then
@@ -343,16 +345,16 @@ local function draw(t)
     end
   end
   text(0, 12, "LAT", TIN)
-  text(61, 11, lat, SML+RGT)
+  text(PR, 11, lat, SML+RGT)
   text(0, 21, "LON", TIN)
-  text(61, 20, lon, SML+RGT)
-  line(0, 30, 61, 30, DOT, FRC)
+  text(PR, 20, lon, SML+RGT)
+  line(0, 30, PR, 30, DOT, FRC)
   text(0, 35, "DIST", TIN)
-  text(61, 34, distb, SML+RGT)
+  text(PR, 34, distb, SML+RGT)
   text(0, 45, "ALT", TIN)
-  text(61, 44, alt, SML+RGT)
+  text(PR, 44, alt, SML+RGT)
   text(0, 55, "SATS", TIN)
-  text(61, 54, sats, SML+RGT)
+  text(PR, 54, sats, SML+RGT)
 end
 
 -- ---------------------------------------------------------------- QR scheduler

@@ -1,4 +1,4 @@
--- Preflt: pre-flight checklist screen for EdgeTX 128x64 B&W radios (Jumper T20 V2)
+-- Preflt: pre-flight checklist screen for EdgeTX B&W radios, 128x64 (Jumper T20 V2) or 212x64
 -- LINK (left, under the link quality): ELRS TX power and the RSSI of both receiver antennas.
 -- BAT: quad pack voltage, radio voltage with a bar on the battery range set in Radio Setup
 -- (empty at min, full at max, split at the warning voltage). GPS (right): satellites and position.
@@ -18,6 +18,14 @@ local fmt, find, sub = string.format, string.find, string.sub
 local clear, text, fill, line, rect = lcd.clear, lcd.drawText, lcd.drawFilledRectangle,
   lcd.drawLine, lcd.drawRectangle
 local TIN, SML, MID, INV, RGT, FRC, DOT = TINSIZE or 0x100, SMLSIZE, MIDSIZE, INVERS, RIGHT, FORCE, DOTTED
+
+-- three columns spread over the width: pitch 43 on 128 px, 71 on 212 px
+local W = LCD_W or 128
+local CW = (W + 1 - (W + 1) % 3) / 3
+local C1 = (CW - 1 - (CW - 1) % 2) / 2         -- column centres: 21, 64, 107 on 128 px
+local C2, C3 = C1 + CW, C1 + 2 * CW
+local BW = CW - 3                              -- RSSI bar width; the battery bar is BW - 2
+local BX = CW + 2                              -- battery bar x
 
 -- ---------------------------------------------------------------- telemetry
 local idQ, idS, idG, idB, idP, id1, id2, idF, idT, tRes = nil, nil, nil, nil, nil, nil, nil, nil, nil, -1000
@@ -88,9 +96,9 @@ local function radio()
   if type(wn) == "number" then
     wn = wn * 10 + 0.5; wn = wn - wn % 1
     if wn > mn and wn < mx then               -- warning inside the range: split the bar there
-      local x = (wn - mn) * 36 / bSpan + 0.5; x = x - x % 1
-      if x < 2 then x = 2 elseif x > 33 then x = 33 end   -- each half keeps an inside
-      xW = 46 + x
+      local x = (wn - mn) * (BW - 4) / bSpan + 0.5; x = x - x % 1
+      if x < 2 then x = 2 elseif x > BW - 7 then x = BW - 7 end   -- each half keeps an inside
+      xW = BX + 1 + x
     end
   end
 end
@@ -123,10 +131,10 @@ local function mid(cx, y, s)                  -- MIDSIZE: digit 7, '.' 3, "--" 1
 end
 
 local function bar(y, r)                      -- RSSI bar: -110 dBm empty, -30 dBm full
-  rect(0, y, 40, 3, FRC)
+  rect(0, y, BW, 3, FRC)
   if r then
-    local w = (r + 110) * 38 / 80 + 0.5; w = w - w % 1
-    if w > 38 then w = 38 end
+    local w = (r + 110) * (BW - 2) / 80 + 0.5; w = w - w % 1
+    if w > BW - 2 then w = BW - 2 end
     if w > 0 then fill(1, y + 1, w, 1, FRC) end
   end
 end
@@ -138,46 +146,46 @@ local function draw(t)
   elseif seen then text(1, 1, "LOST " .. fage((t - tLive - (t - tLive) % 100) / 100), SML + INV)
   else text(1, 1, "NO DATA", SML + INV) end
   local d = getDateTime()
-  text(53, 1, fmt("%02d:%02d", d.hour, d.min), SML)
-  text(127, 1, sFM or "--", SML + RGT)
+  text(W / 2 - 11, 1, fmt("%02d:%02d", d.hour, d.min), SML)
+  text(W - 1, 1, sFM or "--", SML + RGT)
   -- section titles, always highlighted
-  fill(0, 9, 42, 8, FRC); text(12, 10, "LINK", SML + INV)
-  fill(43, 9, 42, 8, FRC); text(57, 10, "BAT", SML + INV)
-  fill(86, 9, 42, 8, FRC); text(100, 10, "GPS", SML + INV)
-  line(42, 17, 42, 63, DOT, FRC); line(85, 17, 85, 63, DOT, FRC)
+  fill(0, 9, CW - 1, 8, FRC); text(C1 - 9, 10, "LINK", SML + INV)
+  fill(CW, 9, CW - 1, 8, FRC); text(C2 - 7, 10, "BAT", SML + INV)
+  fill(2 * CW, 9, CW - 1, 8, FRC); text(C3 - 7, 10, "GPS", SML + INV)
+  line(CW - 1, 17, CW - 1, 63, DOT, FRC); line(2 * CW - 1, 17, 2 * CW - 1, 63, DOT, FRC)
   -- LINK: TX power, both antennas
-  mid(21, 20, TPWR and fmt("%d", TPWR - TPWR % 1) or "--")
-  text(15, 34, "mW", SML)
-  text(40, 43, R1 and fmt("%d dBm", R1 - R1 % 1) or "--", SML + RGT)
+  mid(C1, 20, TPWR and fmt("%d", TPWR - TPWR % 1) or "--")
+  text(C1 - 6, 34, "mW", SML)
+  text(BW, 43, R1 and fmt("%d dBm", R1 - R1 % 1) or "--", SML + RGT)
   bar(50, R1)
-  text(40, 54, R2 and fmt("%d dBm", R2 - R2 % 1) or "--", SML + RGT)
+  text(BW, 54, R2 and fmt("%d dBm", R2 - R2 % 1) or "--", SML + RGT)
   bar(61, R2)
   -- BAT: quad pack (last packet), radio (always live)
-  mid(64, 20, RXBT and fmt("%.1f", RXBT) or "--")
-  text(62, 34, "V", SML)
+  mid(C2, 20, RXBT and fmt("%.1f", RXBT) or "--")
+  text(C2 - 2, 34, "V", SML)
   local tv = getValue(idT or "tx-voltage") or 0
   local v = fmt("TX %.1f V", tv)
-  text(64 - (5 * #v - 8 - (5 * #v - 8) % 2) / 2, 54, v, SML)   -- the row of the 2nd RSSI
-  if bMin then                                -- bar x 45..82, y 61..63: drawn like the RSSI bars
-    local w = (tv * 10 - bMin) * 36 / bSpan + 0.5; w = w - w % 1
-    if w > 36 then w = 36 elseif not (w > 0) then w = 0 end   -- NaN, inf: empty
+  text(C2 - (5 * #v - 8 - (5 * #v - 8) % 2) / 2, 54, v, SML)   -- the row of the 2nd RSSI
+  if bMin then                                -- bar x 45..82 on 128 px, y 61..63: drawn like the RSSI bars
+    local w = (tv * 10 - bMin) * (BW - 4) / bSpan + 0.5; w = w - w % 1
+    if w > BW - 4 then w = BW - 4 elseif not (w > 0) then w = 0 end   -- NaN, inf: empty
     if xW then                                -- two boxes, 1 px apart at the warning voltage
-      rect(45, 61, xW - 45, 3, FRC); rect(xW + 1, 61, 82 - xW, 3, FRC)
-      local e = 46 + w                        -- the fill ends before x e
-      if w > 0 then fill(46, 62, e > xW and xW - 46 or w, 1, FRC) end
+      rect(BX, 61, xW - BX, 3, FRC); rect(xW + 1, 61, BX + BW - 3 - xW, 3, FRC)
+      local e = BX + 1 + w                    -- the fill ends before x e
+      if w > 0 then fill(BX + 1, 62, e > xW and xW - BX - 1 or w, 1, FRC) end
       if e > xW + 1 then fill(xW + 1, 62, e - xW - 1, 1, FRC) end
     else
-      rect(45, 61, 38, 3, FRC)
-      if w > 0 then fill(46, 62, w, 1, FRC) end
+      rect(BX, 61, BW - 2, 3, FRC)
+      if w > 0 then fill(BX + 1, 62, w, 1, FRC) end
     end
   end
   -- GPS
-  mid(107, 20, SATS and fmt("%d", SATS - SATS % 1) or "--")
-  text(98, 34, "SATS", SML)
+  mid(C3, 20, SATS and fmt("%d", SATS - SATS % 1) or "--")
+  text(C3 - 9, 34, "SATS", SML)
   local la = LA and fcoord(LA) or "--"
   local lo = LO and fcoord(LO) or "--"
-  text(107 - 2 * #la, 46, la, TIN)            -- TINSIZE: every char 4 px
-  text(107 - 2 * #lo, 54, lo, TIN)
+  text(C3 - 2 * #la, 46, la, TIN)             -- TINSIZE: every char 4 px
+  text(C3 - 2 * #lo, 54, lo, TIN)
 end
 
 -- ---------------------------------------------------------------- scheduler
