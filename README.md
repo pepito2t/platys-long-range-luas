@@ -97,7 +97,7 @@ These scripts grew out of two open-source projects:
 
 Both inspired the idea and the code, and credit goes to their authors.
 
-Each pair was run through the same 15-minute flight session under real Lua 5.2 (EdgeTX 2.9 / 2.10), with stripped bytecode. CPU is the mean number of Lua VM instructions per 50 ms cycle, with the script's screen shown and hidden. Memory is the peak Lua heap over the session. Bars are to scale. Above each chart, both scripts' screens with the same telemetry, drawn by the same renderer.
+Each pair was run through the same 15-minute flight session under real Lua 5.2 (EdgeTX 2.9 / 2.10), with stripped bytecode. CPU is the mean number of Lua VM instructions per 50 ms cycle, with the script's screen shown and while it runs in the background. Memory is the peak Lua heap over the session. Bars are to scale. Above each chart, both scripts' screens with the same telemetry, drawn by the same renderer.
 
 ### QFlght vs INAV LuaTelemetry 1.7.5, Pilot (glass cockpit) view
 
