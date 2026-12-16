@@ -29,7 +29,7 @@ Before any long-range flight, check your link, batteries and GPS on one screen.
 
 The TX bar uses the battery range set in **Radio Setup → Battery range** and is split at the **Battery warning** level, so you see which side of the warning you are on.
 
-![preflt screens](img/preflt.png)
+![preflt: no data, GPS locking, lost](img/preflt.gif)
 
 ## QFlght and WFlght: in the air
 
@@ -37,7 +37,7 @@ Mostly a rescue screen. If you lose video, you can still watch how RTH is doing,
 
 ![QFlght](img/annot_flight.png)
 
-![QFlght screens](img/flight.png)
+![QFlght: no data, turning home, lost](img/flight.gif)
 
 ### Quad or wing
 
@@ -51,7 +51,7 @@ Use it to get ready for the hike. It shows the horizontal distance and direction
 
 ![recovr](img/annot_recovr.png)
 
-![recovr screens](img/recovr.png)
+![recovr: no data, flying out, saved after a reboot](img/recovr.gif)
 
 It is built to still work when everything else has failed:
 - **Records while hidden.** The tracking runs in `background()`, so you can fly from another screen and open recovr only after the crash.
@@ -76,12 +76,7 @@ It is built to still work when everything else has failed:
 
 The names are 6 characters or fewer because B&W radios store a telemetry script's name in 6 characters.
 
-**Sensors used:**
-- preflt: `RQly`, `TPWR`, `1RSS`, `2RSS`, `RxBt`, `Sats`, `GPS`, `FM`.
-- QFlght / WFlght: `RQly`, `Ptch`, `Roll`, `GSpd`, `Alt` or `GAlt`, `VSpd`, `Hdg` or `Yaw`, `GPS`, `Sats`, `FM`, `Curr`, `RxBt`, `Capa`.
-- recovr: `GPS`, `GAlt` or `Alt`, `Sats`, `FM`, `RQly`.
-
-A missing sensor leaves its field blank; the rest of the screen keeps working.
+Works with any ExpressLRS (CRSF) telemetry. A missing sensor leaves its field blank; the rest of the screen keeps working.
 
 **Settings** are at the top of each script. The defaults suit Betaflight and INAV. Ones you may want to change:
 
@@ -90,7 +85,7 @@ A missing sensor leaves its field blank; the rest of the screen keeps working.
 | recovr | `OLED` | `true` | `false` on radios with a classic LCD, so the QR's dark modules draw dark |
 | recovr | `SAVE_FILE` | `/SCRIPTS/TELEMETRY/recovr.dat` | Where the last fix is saved. `nil` turns saving off |
 | QFlght / WFlght | `PITCH_DIR`, `ROLL_DIR` | `1` | `-1` if the screen pitches or rolls the wrong way |
-| QFlght / WFlght, recovr | `HOME_SATS` | `6` | Satellites needed before a position may become home |
+| QFlght / WFlght, recovr | `HOME_SATS` | `5` | Satellites needed before a position may become home (the lowest Betaflight allows; home is taken at arming anyway) |
 
 ## All three at once
 
@@ -104,7 +99,7 @@ EdgeTX loads every telemetry screen's script together. It calls `background()` o
 
 The heap figures are from a 64-bit Mac, where pointers are twice the radio's size, so the radio needs less. On the T20 V2 itself, with all three loaded, the Debug page shows **49,820 bytes free**, Lua at **10 ms** and the mixer at **0.20 ms**.
 
-## Radios
+## Compatibility
 
 The scripts draw on the 128x64 screen layout, so every EdgeTX radio built with it should show them pixel for pixel, OLED or LCD (set `OLED = false` in recovr on an LCD).
 
@@ -144,7 +139,7 @@ These scripts grew out of two open-source projects:
 
 Both inspired the idea and the code, and credit goes to their authors.
 
-Each pair was run through the same 15-minute flight session under real Lua 5.2 (EdgeTX 2.9 / 2.10), with stripped bytecode. CPU is the mean number of Lua VM instructions per 50 ms cycle, with the script's screen shown and hidden. Memory is the peak Lua heap over the session. Bars are to scale.
+Each pair was run through the same 15-minute flight session under real Lua 5.2 (EdgeTX 2.9 / 2.10), with stripped bytecode. CPU is the mean number of Lua VM instructions per 50 ms cycle, with the script's screen shown and hidden. Memory is the peak Lua heap over the session. Bars are to scale. Above each chart, both scripts' screens with the same telemetry, drawn by the same renderer.
 
 ### QFlght vs INAV LuaTelemetry 1.7.5, Pilot (glass cockpit) view
 
@@ -160,4 +155,4 @@ GPS QR builds its QR in a single call of about 826,000 instructions, roughly 250
 
 ## Tested on a Mac, not on the field
 
-Every script ran under real Lua 5.2.4 and Lua 5.3.6 built with `LUA_32BITS` (as in EdgeTX 2.11+), against a mocked EdgeTX API that rejects anything the radio would reject. Each one went through scripted flights, link losses, missing sensors and tens of thousands of fuzzed calls per version, with 0 errors. Every screen image here was drawn by a pixel-exact renderer of the 128x64 screen using EdgeTX's own fonts.
+Every script ran under real Lua 5.2.4 and Lua 5.3.6 built with `LUA_32BITS` (as in EdgeTX 2.11+), against a mocked EdgeTX API that rejects anything the radio would reject. Each one went through scripted flights, link losses, missing sensors and tens of thousands of fuzzed calls per version, with 0 errors. Every screen image here, the other scripts' included, was drawn by a pixel-exact renderer of the 128x64 screen using EdgeTX's own fonts, from what the real scripts drew.

@@ -11,7 +11,7 @@
 -- ======================= settings =======================
 local SAMPLE_T  = 20     -- screen shown: telemetry read every 20 x 10 ms (ELRS sends a few Hz)
 local BG_T      = 50     -- screen hidden: link, GPS and arming only (home), every 500 ms
-local HOME_SATS = 6      -- satellites needed before a position may become home
+local HOME_SATS = 5      -- satellites needed before a position may become home
 local REHOME_M  = 30     -- arming within this of home = new home; farther (turtle) keeps it
 local PITCH_DIR = 1      -- -1 if the screen pitches the wrong way (BF and INAV: 1)
 local ROLL_DIR  = 1      -- -1 if the screen rolls the wrong way
@@ -61,7 +61,7 @@ local function setHome(la, lo)
   HA = idE and getValue(idE) or nil   -- GPS altitude at home (only used without "Alt")
 end
 
--- GPS fix and home: the last 6+ sat fix before arming (FM sensor), else the first one
+-- GPS fix and home: the last 5+ sat fix before arming (FM sensor), else the first one
 local function gps(f)
   local g = idG and getValue(idG)
   if type(g) ~= "table" then return end

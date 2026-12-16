@@ -8,7 +8,7 @@
 local OLED      = true   -- true: OLED (lit pixel = white). false: classic LCD
 local SAVE_FILE = "/SCRIPTS/TELEMETRY/recovr.dat" -- last fix, shown after a radio reboot (nil = off)
 local SAVE_T    = 500    -- while live, the file is rewritten at most every 5 s (if moved)
-local HOME_SATS = 6      -- satellites needed before a position may become "home"
+local HOME_SATS = 5      -- satellites needed before a position may become "home"
 local REENC_M   = 3      -- live QR is rebuilt only if the drone moved more than this (m)
 local REENC_T   = 500    -- ...and at most every 500 x 10 ms = 5 s
 local SAMPLE_T  = 40     -- telemetry sampling period, 10 ms ticks (must stay < 100)
@@ -237,7 +237,7 @@ local function sample(t)
     if arm and armed == false then            -- arming seen (never guessed mid-air)
       local cla, clo, r = CLA or la, CLO or lo, REHOME_M / 111195
       if not HLA or (abs(cla - HLA) < r and abs(clo - HLO) * COSH < r) then
-        setHome(cla, clo, a)                  -- last 6+ sat fix before arming; FC zeroes alt now
+        setHome(cla, clo, a)                  -- last 5+ sat fix before arming; FC zeroes alt now
       else
         HA = a - (DALT or 0)                  -- re-arm (turtle): keep home, FC re-zeroed alt
       end
