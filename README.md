@@ -2,6 +2,13 @@
 
 **Use one, or all three.** Each script works on its own but are mostly thought to run together and fit well within the radio's Lua CPU load and Memory limits.
 
+## Requirements
+
+As simple as it gets : all you need is 
+- An ELRS/CRSF Control link,
+- Telemetry turned on in Betaflight/iNav (On by default),
+- A compatible controller listed down below.
+
 ## The idea
 
 - **Only what matters.** Each screen shows only what you need at that moment of the flight. No menus, no pages, no bloat.
