@@ -86,17 +86,11 @@ Safety aspect worth noting aswell : Scripts can't delay your sticks or crash you
 
 ## Install
 
-1. Copy the scripts you want to `/SCRIPTS/TELEMETRY/` on the radio's SD card:
+![Copy the scripts: plug the radio in by USB, pick USB Storage (SD), copy the .lua files to /SCRIPTS/TELEMETRY/](img/install_1.png)
 
-   ![Plug the radio in by USB, pick USB Storage (SD), copy the scripts](img/install_1.png)
+![Discover the sensors: Model > Telemetry, aircraft powered and GPS locked, Discover new](img/install_2.png)
 
-2. In the model's **Telemetry** page, run **Discover new sensors** with the aircraft powered and the GPS locked. Sensors discovered later are picked up within 2 s, no restart needed.
-
-   ![Model > Telemetry: Discover new sensors](img/install_2.png)
-
-3. In the model's **Display** page, set a screen to **Script** and pick the script. **Any script selected here will then run in the background anytime the model is selected.**
-
-   ![Model > Display: set Screen to Script, pick the script](img/install_3.png)
+![Pick the script: Model > Display, set a screen to Script, pick the script; it runs in the background while the model is selected](img/install_3.png)
 
 **Settings** are at the top of each script. Ones you may want to change:
 
