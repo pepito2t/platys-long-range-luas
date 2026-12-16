@@ -7,7 +7,7 @@
 - **Only what matters.** Each screen shows only what you need at that moment of the flight. No menus, no pages, no bloat.
 - **Raw values, no verdicts.** Values are shown as the flight controller sends them. The scripts never guess a cell count or say "ready". You decide.
 - **Universal formatting.** Every screen has the same flag in the top left corner. `LQ 96` in plain text means telemetry is arriving. `LOST 2m05s`, `NO DATA` or `SAVED 14:32` means it isn't, last packet alaways stays on screen.
-- **Light enough to forget.** The scripts performances are measured and thoroughly optimized to run in the background all the time and to be right there the day you'll need that holy QR Code, even if you turned off your controller it'll still be there waiting for you ! Scripts can't delay your sticks or crash your controller aswell because EdgeTX runs Lua in a lower-priority task than the mixer.
+- **Light enough to forget.** The scripts performances are measured and thoroughly optimized to run in the background all the time and to be right there the day you'll need that holy QR Code, even if you turned off your controller it'll still be there waiting for you !
 
 ## Preflt: before take-off
 
@@ -74,6 +74,8 @@ The scripts draw on the 128x64 screen layout, so every EdgeTX radio built with i
 **Not supported:** TBS Tango 2 and Mambo (no EdgeTX build), FrSky X9D, X9D Plus and X9E (212x64 screen).
 
 **EdgeTX versions:** tested on 2.9 to 2.11. 2.12 should behave like 2.11. The 3.0 release candidate is untested.
+
+Safety aspect worth noting aswell : Scripts can't delay your sticks or crash your controller because EdgeTX runs Lua in a lower-priority task than the mixer.
 
 ## Install
 
