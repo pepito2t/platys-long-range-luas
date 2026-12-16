@@ -40,9 +40,9 @@ Everything you need to get ready for a recovery hike. It shows the horizontal di
 ![recovr: no data, flying out, saved after a reboot](img/recovr.gif)
 
 It is built to still work when everything else has failed:
-- **Records in the background.** You can fly and open recovr after the crash.
-- **Survives a reboot.** The last fix is saved to the SD card. After the radio is switched off and on, it shows `SAVED` with the time of the save. It gets wiped if you plug a quad in.
-- **Scans off an OLED in sunlight.** The phone's fast shutter catches the OLED's rolling scan as dark bands. The QR Code is optimized for error-correction in rough conditions. The raw coordinates stay on screen if the QR won't scan.
+- **Lives in the background.** You can fly and open recovr after the crash (as long as you had it assigned in your model telemetry screens)
+- **Survives a reboot.** The last fix is saved to the SD card. After the radio is switched off and on, it shows `SAVED` with the time of the save. It gets wiped the next time you plug a quad in.
+- **Scans off an OLED in sunlight.** The QR Code is optimized for high error-correction in rough conditions. The raw coordinates stay on screen if the QR won't scan.
 
 ## Compatibility
 
