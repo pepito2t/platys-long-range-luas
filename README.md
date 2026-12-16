@@ -1,9 +1,5 @@
 <p align="center"><img src="img/header.gif" alt="Platy's Long Range LUAs: telemetry screens for long range FPV. preflt, QFlght and recovr running side by side"></p>
 
-Built for **ExpressLRS** (CRSF telemetry) with **Betaflight** or **INAV**, on EdgeTX 2.9 / 2.10 (Lua 5.2) and 2.11+ (Lua 5.3, 32-bit).
-
-**WFlght.lua** is QFlght with the horizon set for a wing.
-
 **Use one, or all three.** Each script works on its own but are mostly thought to run together and fit well within the radio's Lua CPU load and Memory limits.
 
 ## The idea
@@ -50,7 +46,8 @@ It is built to still work when everything else has failed:
 
 ## Compatibility
 
-Works with any ExpressLRS (CRSF) telemetry. A missing sensor leaves its field blank; the rest of the screen keeps working.
+Built for **ExpressLRS** (CRSF telemetry) with **Betaflight** or **INAV**, on EdgeTX 2.9 / 2.10 (Lua 5.2) and 2.11+ (Lua 5.3, 32-bit).
+A missing sensor leaves its field blank; the rest of the screen keeps working.
 
 The scripts draw on the 128x64 screen layout, so every EdgeTX radio built with it should show them pixel for pixel, OLED or LCD (set `OLED = false` in recovr on an LCD).
 
