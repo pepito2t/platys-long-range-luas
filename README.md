@@ -1,15 +1,8 @@
-# Platy's Long Range LUAs
-
-3 Telemetry screens built for Long Range FPV on EdgeTX radios with a 128x64 black-and-white screen. One for each moment of a flight: before take-off, in the air, and after things went wrong.
-
-| Script | Scenario | What |
-|---|---|---|
-| **preflt.lua** | Pre-Flight | Link, batteries and GPS on one screen for a preflight checklist in a glance.|
-| **QFlght.lua** | QuadCopter-Flight | Attitude, speed, altitude, Battery and home direction, all you need to bring a drone back in an emergency. |
-| **WFlght.lua** | Wing-Flight | The same screen with the horizon set for a wing |
-| **recovr.lua** | Recover | Distance, direction and a QR of the last GPS fix, all you need to recover a lost drone. |
+<p align="center"><img src="img/header.gif" alt="Platy's Long Range LUAs: telemetry screens for long range FPV. preflt, QFlght and recovr running side by side"></p>
 
 Built for **ExpressLRS** (CRSF telemetry) with **Betaflight** or **INAV**, on EdgeTX 2.9 / 2.10 (Lua 5.2) and 2.11+ (Lua 5.3, 32-bit).
+
+**WFlght.lua** is QFlght with the horizon set for a wing.
 
 **Use one, or all three.** Each script works on its own but are mostly thought to run together and fit well within the radio's Lua CPU load and Memory limits.
 
