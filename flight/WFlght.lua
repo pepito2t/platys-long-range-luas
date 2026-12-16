@@ -1,8 +1,9 @@
--- Flight: in-flight screen for EdgeTX 128x64 B&W radios (Jumper T20 V2)
--- Attitude with the ground edge on a -30 deg cruise line, speed / altitude pointers,
--- vertical speed, pack voltage / current / capacity used, home arrow + distance, heading
--- tape with home, flight mode. Telemetry: ExpressLRS (CRSF), Betaflight or INAV (sensors
--- RQly, Ptch, Roll, GSpd, Alt or GAlt, VSpd, Hdg or Yaw, GPS, Sats, FM, Curr, RxBt, Capa).
+-- WFlght: QFlght for fixed wings, EdgeTX 128x64 B&W radios (Jumper T20 V2)
+-- Attitude with the ground edge on the true horizon (0 deg: no quad cruise tilt), speed /
+-- altitude pointers, vertical speed, pack voltage / current / capacity used, home arrow +
+-- distance, heading tape with home, flight mode. Telemetry: ExpressLRS (CRSF), Betaflight
+-- or INAV (sensors RQly, Ptch, Roll, GSpd, Alt or GAlt, VSpd, Hdg or Yaw, GPS, Sats, FM,
+-- Curr, RxBt, Capa).
 -- Every value is the last packet received: the link quality ("LQ 96") while the link is up,
 -- "LOST <age>" (inverted) once it drops, "NO DATA" (inverted) before the first.
 -- Runs on EdgeTX 2.9/2.10 (Lua 5.2) and 2.11+ (Lua 5.3, 32-bit numbers).
@@ -247,7 +248,7 @@ local function small(y, num, unit)            -- SML number + TIN unit (bottoms 
   text(nw + 4, y + 1, unit, TIN)
 end
 
-local LBL = { [-90] = "-90", [-60] = "-60", [30] = "30", [60] = "60", [90] = "90" }
+local LBL = { [-90] = "-90", [-60] = "-60", [-30] = "-30", [30] = "30", [60] = "60", [90] = "90" }
 local CMP = { [0] = "N", "3", "6", "E", "12", "15", "S", "21", "24", "W", "30", "33" }
 local tClk, sClk = -1, ""
 
@@ -262,12 +263,12 @@ local function draw(t)
   text(53, 1, sClk, SML)
   text(127, 1, sFM, SML + RGT)
 
-  -- attitude in x 0..121, y 9..53 (centre 60.5, 31): ground edge = -30 deg cruise line,
+  -- attitude in x 0..121, y 9..53 (centre 60.5, 31): ground edge = true horizon (0 deg),
   -- 0.5 px/deg. In aircraft axes (u right, v down) ground is v >= v0.
   if P then
     local a = RL * 0.017453293
     local ca, sa = cos(a), sin(a)
-    local v0 = (P + 30) * 0.5
+    local v0 = P * 0.5
     -- ground, one span per row; consecutive rows with the same span = one rectangle
     -- (one fill per step of the edge: the fewest rectangles that cover the ground)
     local yb, pa, pb = 9, 1, 0
@@ -286,38 +287,16 @@ local function draw(t)
       end
     end
     if pa <= pb then fill(pa, yb, pb - pa + 1, 54 - yb, FRC) end
-    -- true horizon (dotted, 15 px above the cruise line), clipped to the window's pixels
-    local v = P * 0.5
-    if v < 44 and v > -44 then
-      local hx, hy = 60.5 + v * sa, 31 + v * ca      -- line: (hx + u ca, hy - u sa)
-      local u0, u1 = -120, 120
-      if ca ~= 0 then
-        local p, q = (-0.49 - hx) / ca, (121.49 - hx) / ca
-        if p > q then p, q = q, p end
-        if p > u0 then u0 = p end
-        if q < u1 then u1 = q end
-      elseif hx < -0.49 or hx > 121.49 then u1 = -200 end
-      if sa ~= 0 then
-        local p, q = (hy - 53.49) / sa, (hy - 8.51) / sa
-        if p > q then p, q = q, p end
-        if p > u0 then u0 = p end
-        if q < u1 then u1 = q end
-      elseif hy < 8.51 or hy > 53.49 then u1 = -200 end
-      if u0 <= u1 then                        -- x - x % 1 = floor(x), exact, no C call
-        local x1, y1, x2, y2 = hx + u0 * ca + 0.5, hy - u0 * sa + 0.5, hx + u1 * ca + 0.5, hy - u1 * sa + 0.5
-        line(x1 - x1 % 1, y1 - y1 % 1, x2 - x2 % 1, y2 - y2 % 1, DOT, FRC)
-      end
-    end
     -- ladder every 15 deg (black on the ground), labelled every 30, kept in y 10..41
     for th = -90, 90, 15 do
-      v = (P - th) * 0.5
-      if th ~= -30 and th ~= 0 and v <= 24 and v >= -24 then
+      local v = (P - th) * 0.5
+      if th ~= 0 and v <= 24 and v >= -24 then
         local px, py = 60.5 + v * sa, 31 + v * ca
         local e = 9 * sa
         if py - (e < 0 and -e or e) >= 10 and py + (e < 0 and -e or e) <= 38 then
           local hw = th % 30 == 0 and 9 or 4
           local x1, y1, x2, y2 = px - hw * ca + 0.5, py + hw * sa + 0.5, px + hw * ca + 0.5, py - hw * sa + 0.5
-          line(x1 - x1 % 1, y1 - y1 % 1, x2 - x2 % 1, y2 - y2 % 1, SOL, th < -30 and ERS or FRC)
+          line(x1 - x1 % 1, y1 - y1 % 1, x2 - x2 % 1, y2 - y2 % 1, SOL, th < 0 and ERS or FRC)
           local s = LBL[th]
           if s then
             local lx, ly = px + 12 * ca + 0.5, py - 12 * sa - 1.5
@@ -329,13 +308,6 @@ local function draw(t)
           end
         end
       end
-    end
-    -- cruise line label, right end
-    local lx, ly = 61 + 45.5 * ca + v0 * sa, 24.5 - 45.5 * sa + v0 * ca
-    lx, ly = lx - lx % 1, ly - ly % 1
-    if lx >= 1 and lx <= 109 and ly >= 10 and ly <= 48 then
-      fill(lx - 1, ly - 1, 14, 7, ERS)
-      text(lx, ly, "-30", TIN)
     end
   end
   -- aircraft symbol: thick wings with stubs, black outline, centre square
