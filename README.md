@@ -38,6 +38,14 @@ The two scripts differ only in where they put the horizon line. A quad cruises a
 
 ![QFlght vs WFlght](img/horizon.png)
 
+### How fast the horizon moves
+
+QFlght and WFlght read telemetry every 0.2 s, so 5 fps is their ceiling. Most of the time the limit is the ELRS downlink: on the **Std** telemetry ratio, a new attitude gets through only every 5 to 8 s. For a live-looking horizon, raise the ratio in the ELRS Lua menu: 500 Hz at 1:8, 250 Hz at 1:4 or 150 Hz at 1:2 give 4 to 5 fps. A higher ratio costs stick updates: at 1:4, one packet in four is telemetry instead of sticks. **Race** turns telemetry off while armed, so the screen shows `LOST` in flight.
+
+![QFlght and WFlght refresh per ELRS packet rate and telemetry ratio](img/fps.png)
+
+Calculated from the ExpressLRS source for a Betaflight GPS quad, not measured. INAV sends baro altitude too, so it is about 15 % slower; a quad without GPS is about 30 % faster.
+
 ## Recovr: When there's no hope left
 
 Everything you need to get ready for a recovery hike. It shows the horizontal distance and direction from take-off, the altitude relative to take-off, and a QR code of the last GPS fix pointing to Google Maps.
