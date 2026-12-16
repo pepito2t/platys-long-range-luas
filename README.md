@@ -80,8 +80,7 @@ The scripts draw on the 128x64 screen layout, so every EdgeTX radio built with i
 1. Copy the scripts you want to `/SCRIPTS/TELEMETRY/` on the radio's SD card:
 
 2. In the model's **Telemetry** page, run **Discover new sensors** with the aircraft powered and the GPS locked. Sensors discovered later are picked up within 2 s, no restart needed.
-3. In the model's **Display** page, set a screen to **Script** and pick the script. **Any script selected here will then run in the background anytime the model is selected.
-**
+3. In the model's **Display** page, set a screen to **Script** and pick the script. **Any script selected here will then run in the background anytime the model is selected.**
 **Settings** are at the top of each script. Ones you may want to change:
 
 | Script | Setting | Default | What it does |
