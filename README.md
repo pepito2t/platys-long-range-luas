@@ -109,6 +109,7 @@ Safety aspect worth noting aswell : Scripts can't delay your sticks or crash you
 | Script | Setting | Default | What it does |
 |---|---|---|---|
 | recovr | `OLED` | `true` | `false` on radios with a classic LCD, so the QR's dark modules draw dark |
+| all four | `INVERT` | `false` | `true` draws white on black, for radios that can't invert their screen (212x64). recovr's QR keeps its colours |
 | recovr | `SAVE_FILE` | `/SCRIPTS/TELEMETRY/recovr.dat` | Where the last fix is saved. `nil` turns saving off |
 
 ## Inspirations and optimisations

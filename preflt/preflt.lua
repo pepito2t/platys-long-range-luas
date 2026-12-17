@@ -10,6 +10,7 @@
 
 -- ======================= settings =======================
 local SAMPLE_T = 40      -- telemetry sampling period, 10 ms ticks (must stay < 100)
+local INVERT   = false  -- true: white on black (the radio itself can't invert a 212 px screen)
 -- ========================================================
 
 local getValue, getTime, getFieldInfo, getDateTime = getValue, getTime, getFieldInfo, getDateTime
@@ -186,6 +187,7 @@ local function draw(t)
   local lo = LO and fcoord(LO) or "--"
   text(C3 - 2 * #la, 46, la, TIN)             -- TINSIZE: every char 4 px
   text(C3 - 2 * #lo, 54, lo, TIN)
+  if INVERT then fill(0, 0, W, 64, 0) end     -- no FORCE / ERASE: the fill XORs
 end
 
 -- ---------------------------------------------------------------- scheduler

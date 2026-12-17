@@ -15,6 +15,7 @@ local HOME_SATS = 5      -- satellites needed before a position may become home
 local REHOME_M  = 30     -- arming within this of home = new home; farther (turtle) keeps it
 local PITCH_DIR = 1      -- -1 if the screen pitches the wrong way (BF and INAV: 1)
 local ROLL_DIR  = 1      -- -1 if the screen rolls the wrong way
+local INVERT    = false  -- true: white on black (the radio itself can't invert a 212 px screen)
 -- ========================================================
 
 local getValue, getTime, getFieldInfo, getDateTime = getValue, getTime, getFieldInfo, getDateTime
@@ -380,6 +381,7 @@ local function draw(t)
       k = k - 3
     end
   end
+  if INVERT then fill(0, 0, W, 64, 0) end     -- no FORCE / ERASE: the fill XORs
 end
 
 -- ---------------------------------------------------------------- scheduler

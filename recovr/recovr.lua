@@ -6,6 +6,7 @@
 
 -- ======================= settings =======================
 local OLED      = true   -- true: OLED (lit pixel = white). false: classic LCD
+local INVERT    = false  -- true: white on black, except the QR (it keeps OLED's colours)
 local SAVE_FILE = "/SCRIPTS/TELEMETRY/recovr.dat" -- last fix, shown after a radio reboot (nil = off)
 local SAVE_T    = 500    -- while live, the file is rewritten at most every 5 s (if moved)
 local HOME_SATS = 5      -- satellites needed before a position may become "home"
@@ -24,7 +25,8 @@ local TIN, SML, MID, DBL, INV, RGT, BLD = TINSIZE or 0x100, SMLSIZE, MIDSIZE, DB
 local FRC, ERS, DOT = FORCE, ERASE, DOTTED
 local QBG, QFG = FRC, ERS                -- QR light background / dark modules
 if not OLED then QBG, QFG = ERS, FRC end
-local QX = (LCD_W or 128) - 61          -- QR on the right edge (64 px with its margin)
+local W = LCD_W or 128
+local QX = W - 61                       -- QR on the right edge (64 px with its margin)
 local PR = QX - 6                       -- the text column fills the rest: values end at x PR
 
 -- ---------------------------------------------------------------- QR tables
@@ -355,6 +357,7 @@ local function draw(t)
   text(PR, 44, alt, SML+RGT)
   text(0, 55, "SATS", TIN)
   text(PR, 54, sats, SML+RGT)
+  if INVERT then fill(0, 0, qr and QX - 3 or W, 64, 0) end   -- no FORCE / ERASE: the fill XORs
 end
 
 -- ---------------------------------------------------------------- QR scheduler
